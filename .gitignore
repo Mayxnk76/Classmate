@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment files — NEVER commit real secrets
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Logs
+npm-debug.log*
+*.log
+
+# Uploads stored on disk (dev fallback storage)
+server/uploads/
+
+# Build output
+client/dist/
+.workers-build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# freebuff project marker
+.freebuff/
