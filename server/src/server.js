@@ -1,7 +1,7 @@
 const config = require('./config/config');
-const { connectDB, disconnectDB } = require('./config/db');
+const { disconnectDB } = require('./config/db');
 const { createApp } = require('./app');
-const { seedSubjectsIfEmpty } = require('../scripts/seedSubjects');
+const { ensureReady } = require('./bootstrap');
 
 async function main() {
   console.log(`[server] Starting ClassMate API in ${config.env} mode...`);
@@ -15,14 +15,10 @@ async function main() {
     );
   }
 
-  await connectDB();
+  await ensureReady();
 
   if (config.env === 'production' && String(config.mongoUri).includes('127.0.0.1')) {
     console.warn('[server] WARNING: production is using a local MongoDB URI. Did you forget MONGODB_URI?');
-  }
-
-  if (process.env.SEED_SUBJECTS === 'true') {
-    await seedSubjectsIfEmpty();
   }
 
   const app = createApp();
@@ -43,7 +39,12 @@ async function main() {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
 
-main().catch((err) => {
-  console.error('[server] Fatal startup error:', err);
-  process.exit(1);
-});
+if (config.isServerless) {
+  // Vercel runs the exported Express app as a function; the DB connects lazily per instance.
+  module.exports = createApp();
+} else {
+  main().catch((err) => {
+    console.error('[server] Fatal startup error:', err);
+    process.exit(1);
+  });
+}

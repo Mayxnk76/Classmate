@@ -97,7 +97,7 @@ Client (`client/.env`, only needed for deployment): `VITE_API_URL=https://your-a
 
 ### Deploying on Vercel (Services)
 
-The root `vercel.json` deploys both apps as one Vercel project on one domain: `classmate-client` (Vite, `client/`) serves every path, and `classmate-api` (Express, `server/src/server.js`) serves `/api/*`. Because the browser talks to the API same-origin, leave `VITE_API_URL` unset. Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (your production domain), and the three `CLOUDINARY_*` vars in the project's environment variables. Cloudinary is required because function disk is not persistent. Run `vercel dev` to start both services locally.
+The root `vercel.json` deploys both apps as one Vercel project on one domain: `classmate-client` (Vite, `client/`) serves every path, and `classmate-api` (Express, `server/src/server.js`) serves `/api/*`. Because the browser talks to the API same-origin, leave `VITE_API_URL` unset. Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (your production domain), and the three `CLOUDINARY_*` vars in the project's environment variables. Cloudinary is required because function disk is not persistent. Also set `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD`: Vercel has no shell for `npm run seed:admin`, so the API creates that administrator automatically on its first request when the email does not exist yet. In MongoDB Atlas → Network Access, allow `0.0.0.0/0` because Vercel functions do not use fixed IPs. Redeploy after changing environment variables. Run `vercel dev` to start both services locally.
 
 ### Deploying on Render
 
