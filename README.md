@@ -95,6 +95,10 @@ copy .env.example .env        # leave VITE_API_URL empty for local dev
 
 Client (`client/.env`, only needed for deployment): `VITE_API_URL=https://your-api.example.com` — leave empty in development; Vite proxies `/api` to `http://localhost:5000`.
 
+### Deploying on Vercel (Services)
+
+The root `vercel.json` deploys both apps as one Vercel project on one domain: `classmate-client` (Vite, `client/`) serves every path, and `classmate-api` (Express, `server/src/server.js`) serves `/api/*`. Because the browser talks to the API same-origin, leave `VITE_API_URL` unset. Set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (your production domain), and the three `CLOUDINARY_*` vars in the project's environment variables. Cloudinary is required because function disk is not persistent. Run `vercel dev` to start both services locally.
+
 ### Deploying on Render
 
 Create a Render Blueprint from this repository and use `render.yaml`. It defines the frontend as a static site rooted at `client/` and the API as a Node web service rooted at `server/`, so each build runs where its `package.json` and npm lockfile are located. The frontend build also includes a rewrite for client-side routes.

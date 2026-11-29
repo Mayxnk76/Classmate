@@ -56,8 +56,23 @@ function csrfGuard(req, res, next) {
   const normalized = origin.replace(/\/$/, '');
   if (allowedOrigins.has(normalized)) return next();
 
-  // In production also allow the API's own origin (same-origin fetch comes with Origin set).
+  // Same-origin requests (e.g. Vercel Services: client and API share one domain, including
+  // per-deployment preview URLs) are allowed when the Origin host matches the request host.
+  if (isSameOrigin(req, normalized)) return next();
+
   return next(ApiError.forbidden('Cross-origin request rejected.'));
+}
+
+function isSameOrigin(req, origin) {
+  let originHost;
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    return false;
+  }
+  const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+  const requestHost = forwardedHost || req.headers.host;
+  return Boolean(requestHost) && originHost === requestHost;
 }
 
 module.exports = { authLimiter, apiLimiter, csrfGuard };
