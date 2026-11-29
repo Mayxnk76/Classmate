@@ -30,7 +30,11 @@ if (!fs.existsSync(path.join(__dirname, '..', '.env'))) {
   hardFailure = true;
 }
 
-const MONGODB_URI = process.env.MONGODB_URI || '';
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  process.env.MONGODB_CONNECTION_STRING_2 ||
+  process.env.MONGODB_CONNECTION_STRING ||
+  '';
 const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
 const apiKey = process.env.CLOUDINARY_API_KEY;
 const apiSecret = process.env.CLOUDINARY_API_SECRET;
