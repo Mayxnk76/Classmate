@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "classmate-client": {
+      "root": "client",
+      "framework": "vite",
+      "buildCommand": "npm ci && npm run build",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    },
+    "classmate-api": {
+      "root": "server",
+      "framework": "express",
+      "entrypoint": "src/server.js",
+      "buildCommand": "npm ci"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "classmate-api" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "classmate-client" }
+    }
+  ]
+}
