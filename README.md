@@ -95,6 +95,16 @@ copy .env.example .env        # leave VITE_API_URL empty for local dev
 
 Client (`client/.env`, only needed for deployment): `VITE_API_URL=https://your-api.example.com` — leave empty in development; Vite proxies `/api` to `http://localhost:5000`.
 
+### Deploying on Render
+
+Create a Render Blueprint from this repository and use `render.yaml`. It defines the frontend as a static site rooted at `client/` and the API as a Node web service rooted at `server/`, so each build runs where its `package.json` and npm lockfile are located. The frontend build also includes a rewrite for client-side routes.
+
+After Render creates the services, set:
+
+- Frontend `VITE_API_URL` to the API service's public URL, without a trailing slash (for example, `https://classmate-api.onrender.com`). This is used at build time.
+- API `CLIENT_URL` to the frontend static site's public URL, without a trailing slash.
+- API `MONGODB_URI` to your MongoDB Atlas connection string. Keep the generated `JWT_SECRET`; configure the Cloudinary credentials for persistent production file storage.
+
 ### MongoDB Atlas
 Create a free cluster → Database Access → add a user (password auth) → Network Access → allow your app host's IPs → get the connection string (`Connect → Drivers`) → set as `MONGODB_URI`, e.g.
 `mongodb+srv://USER:PASSWORD@cluster.xxxxx.mongodb.net/classmate?retryWrites=true&w=majority`. Keep the credentials out of the frontend — only the backend uses them.
