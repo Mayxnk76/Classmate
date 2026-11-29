@@ -57,9 +57,14 @@ if (cSet > 0 && cSet < 3) {
   problems.push('CLOUDINARY_* (all three of CLOUDINARY_NAME/API_KEY/API_SECRET must be set together, or none)');
 }
 
+config.isServerless = Boolean(process.env.VERCEL);
+config.problems = problems;
+
 if (problems.length > 0) {
   console.error('[config] Environment problems detected:\n  - ' + problems.join('\n  - '));
-  if (!config.isTest) process.exit(1);
+  // On Vercel, exiting kills the function and every request fails with FUNCTION_INVOCATION_FAILED.
+  // Keep the process alive so the API can answer with a clear 503 explaining what is missing.
+  if (!config.isTest && !config.isServerless) process.exit(1);
 }
 
 module.exports = config;

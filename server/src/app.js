@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser');
 const config = require('./config/config');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const { apiLimiter, csrfGuard } = require('./middleware/security');
+const { ensureReady } = require('./bootstrap');
 
 function createApp() {
   const app = express();
@@ -38,6 +39,28 @@ function createApp() {
   app.get('/api/health', (req, res) => {
     res.json({ success: true, message: 'ClassMate API is running', timestamp: new Date().toISOString() });
   });
+
+  if (!config.isTest) {
+    app.use('/api', async (req, res, next) => {
+      if (config.problems.length > 0) {
+        return res.status(503).json({
+          success: false,
+          message: `Server is not configured. Missing environment variables: ${config.problems
+            .map((p) => p.split(' ')[0])
+            .join(', ')}.`,
+        });
+      }
+      try {
+        await ensureReady();
+        next();
+      } catch (err) {
+        res.status(503).json({
+          success: false,
+          message: 'Cannot connect to the database right now. Please try again shortly.',
+        });
+      }
+    });
+  }
 
   app.use('/api/auth', require('./routes/authRoutes'));
   app.use('/api/users', require('./routes/userRoutes'));
